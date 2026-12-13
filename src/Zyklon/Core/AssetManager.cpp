@@ -3,7 +3,6 @@
 
 #include <glm/gtc/matrix_transform.hpp>
 #include <glm/gtc/quaternion.hpp>
-#include <glm/gtx/matrix_decompose.hpp> // For glm::decompose
 #include <glm/gtc/type_ptr.hpp>
 
 #include <Zyklon/Renderer/Material/BasicLitMaterial.h>
@@ -272,13 +271,14 @@ Ref<GameObject> instantiateNodeRecursive(const ModelNodeData &node_data,
 										 Ref<Scene> target_scene)
 {
 	Ref<GameObject> current_go = target_scene->createGameObject(node_data.name);
-	glm::vec3 scale;
-	glm::quat rotation;
-	glm::vec3 translation;
-	glm::vec3 skew;
-	glm::vec4 perspective;
-	glm::decompose(node_data.local_transform, scale, rotation, translation,
-				   skew, perspective);
+	glm::vec3 translation = glm::vec3(node_data.local_transform[3]);
+	glm::vec3 scale(glm::length(glm::vec3(node_data.local_transform[0])),
+					glm::length(glm::vec3(node_data.local_transform[1])),
+					glm::length(glm::vec3(node_data.local_transform[2])));
+	glm::mat3 rotation_matrix(glm::vec3(node_data.local_transform[0]) / scale.x,
+							  glm::vec3(node_data.local_transform[1]) / scale.y,
+							  glm::vec3(node_data.local_transform[2]) / scale.z);
+	glm::quat rotation = glm::quat_cast(rotation_matrix);
 
 	current_go->setLocalPosition(translation);
 	current_go->setLocalRotation(rotation);
