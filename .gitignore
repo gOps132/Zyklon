@@ -3,9 +3,13 @@ build/
 bin/
 cmake-build-debug/
 .cache/
-.amazonq
-GEMINI.md
 
+# Zyklon Generated local files
+imgui.ini
+
+# Platform Generated files
+.DS_Store
+ 
 # Prerequisites
 *.d
 
@@ -20,7 +24,9 @@ GEMINI.md
 *.pch
 
 # Compiled Dynamic libraries
-*.so#folders
+*.so
+
+#folders
 *.dylib
 *.dll
 
