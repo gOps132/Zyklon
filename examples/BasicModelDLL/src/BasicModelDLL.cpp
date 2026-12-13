@@ -1,5 +1,5 @@
 #include <Zyklon/Zyklon.h>
-#include <imgui-test/imgui.h>
+#include <imgui.h>
 
 class DLLExampleLayer : public Zyklon::Layer {
 public:

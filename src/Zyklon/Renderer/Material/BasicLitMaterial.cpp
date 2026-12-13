@@ -1,6 +1,6 @@
 #include "BasicLitMaterial.h"
 
-#include <imgui-test/imgui.h>
+#include <imgui.h>
 
 namespace Zyklon {
 

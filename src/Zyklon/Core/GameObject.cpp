@@ -1,6 +1,6 @@
 #include <zyklon_pch.h>
 
-#include <imgui-test/imgui.h>
+#include <imgui.h>
 #include <glm/gtc/type_ptr.hpp>
 
 #include "GameObject.h"

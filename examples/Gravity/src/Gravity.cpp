@@ -1,7 +1,7 @@
 #include "Gravity.h"
 #include "UVSphere.h"
 #include <cstdint>
-#include <imgui-test/imgui.h>
+#include <imgui.h>
 
 #include <Zyklon/Renderer/Shader.h>
 #include <Zyklon/Renderer/Texture.h>

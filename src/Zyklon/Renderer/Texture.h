@@ -1,7 +1,7 @@
 #ifndef __TEXTURE_H__
 #define __TEXTURE_H__
 
-#include <stb/stb_image.h>
+#include <stb_image.h>
 #include <Zyklon/Core/Core.h>
 
 namespace Zyklon {

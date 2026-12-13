@@ -1,7 +1,7 @@
 #include "BasicModel.h"
 
 #include <filesystem>
-#include <imgui-test/imgui.h>
+#include <imgui.h>
 
 #include <Zyklon/Renderer/Shader.h>
 #include <Zyklon/Renderer/Texture.h>

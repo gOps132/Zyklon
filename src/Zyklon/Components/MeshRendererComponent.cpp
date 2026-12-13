@@ -3,7 +3,7 @@
 #include <Zyklon/Core/GameObject.h>
 #include <Zyklon/Core/Scene.h>
 
-#include <imgui-test/imgui.h>
+#include <imgui.h>
 
 namespace Zyklon {
 MeshRendererComponent::MeshRendererComponent(const Ref<Mesh> &p_mesh,
