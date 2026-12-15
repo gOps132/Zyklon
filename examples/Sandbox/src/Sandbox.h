@@ -3,6 +3,9 @@
 
 #include <Zyklon/Zyklon.h>
 
+#include <glm/glm.hpp>
+#include <glm/gtc/matrix_transform.hpp>
+
 class ExampleLayer : public Zyklon::Layer {
 public:
 	ExampleLayer();
@@ -11,36 +14,38 @@ public:
 	virtual void onEvent(Zyklon::Event &event) override;
 	virtual void onImguiRender() override;
 	void resetState();
+
+	void drawGameObjectNode(Zyklon::Ref<Zyklon::GameObject> go);
+
 private:
-	std::shared_ptr<Zyklon::Shader> m_cube_shader;
-	std::shared_ptr<Zyklon::VertexBuffer> m_cube_vertex_bfr;
-	// std::shared_ptr<IndexBuffer> m_cube_index_bfr;
-	std::shared_ptr<Zyklon::VertexArray> m_cube_vertex_array;
+	Zyklon::Ref<Zyklon::Scene> m_my_scene;
 
-	glm::vec3 m_camera_position;
-	float m_camera_rotation = 0.0f;
+	unsigned int index = 0;
 
-	float m_fovy = glm::radians(45.0f); // Field of view in the vertical direction
+	// Camera Controls
+	Zyklon::Ref<Zyklon::OrbitControls> m_orbit;
+	Zyklon::Ref<Zyklon::PanningControls>
+		m_panning; // NEW: Panning controls instance
+	Zyklon::Ref<Zyklon::Camera> m_camera;
+
+	bool m_is_orbit_mode = true; // NEW: Toggle between modes
+
+	float m_fovy = 45.0f;
 	float m_aspect_ratio =
-		Zyklon::Application::get().getWindow().getWidth() / 
-		Zyklon::Application::get().getWindow().getHeight(); // 1.5
-	float m_near_plane = 0.1f;          // Near clipping plane distance
-	float m_far_plane = 100.0f;         // Far clipping plane distance
+		static_cast<float>(Zyklon::Application::get().getWindow().getWidth()) /
+		static_cast<float>(Zyklon::Application::get().getWindow().getHeight());
+	float m_near_plane = 0.1f;
+	float m_far_plane = 1000.0f;
 
-	Zyklon::Camera* m_camera;
-
-	glm::mat4 m_model         = glm::mat4(1.0f); // make sure to initialize matrix to identity matrix first
-	glm::vec3 m_model_position;
-	// glm::mat4 view          = glm::mat4(1.0f);
-	// glm::mat4 projection    = glm::mat4(1.0f);
+	Zyklon::Ref<Zyklon::GameObject> m_bunny_model_root;
+	Zyklon::Ref<Zyklon::GameObject> m_selected_game_object;
 };
 
 class Sandbox : public Zyklon::Application {
 public:
 	Sandbox() { pushLayer(new ExampleLayer()); }
 
-	virtual ~Sandbox() override { ZYKLON_INFO("Stopped sandbox application"); }
+	virtual ~Sandbox() override { ZYKLON_INFO("Stopped application"); }
 };
-
 
 #endif // __SANDBOX_H__

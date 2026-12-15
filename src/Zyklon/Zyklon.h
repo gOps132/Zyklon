@@ -41,7 +41,7 @@
 #include "Renderer/Camera/PanningControls.h"
 
 #include "Renderer/Texture.h"
-#include "Renderer/Shader.h"
+#include "Renderer/ShaderLibrary.h"
 #include "Renderer/Mesh.h"
 
 #include "Renderer/Material/Material.h"

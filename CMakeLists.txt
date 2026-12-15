@@ -30,6 +30,7 @@ add_subdirectory(lib/assimp)
 
 include(cmake/StaticAnalyzers.cmake)
 include(cmake/CompilerWarnings.cmake)
+include(cmake/Doxygen.cmake)
 
 set(ENABLE_CLANG_TIDY           ON)
 set(ENBALE_CPPCHECK             ON)
@@ -37,6 +38,7 @@ set(ENABLE_INCLUDE_WHAT_YOU_USE ON)
 
 option(ZYKLON_ENABLE_OPENGL ON)
 option(ZYKLON_BUILD_SHARED "Build Zyklon as shared library (DLL)" OFF)
+option(ZYKLON_ENABLE_DOXYGEN "Enable Doxygen documentation builds" OFF)
 # if(APPLE)
 #     set(PLATFORM_SOURCES 
 #         src/Zyklon/Platform/Macos/MacosWindow.cpp
@@ -150,6 +152,19 @@ if(CMAKE_CXX_COMPILER_ID MATCHES "Clang")
 endif()
 
 # ------------------------------------------
+# PLATFORM LIBRARIES
+# ------------------------------------------
+if (APPLE)
+	list (APPEND EXTRA_LIBS "-framework OpenGL")
+elseif(WIN32)
+	list (APPEND EXTRA_LIBS "-lgu32 -lopengl32")
+	# set(CMAKE_EXE_LINKER_FLAGS "-std=gnu99 -static -static-libgcc -static-libstdc++ -mwindows")
+	set(CMAKE_EXE_LINKER_FLAGS "-static-libstdc++ -mwindows")
+elseif(UNIX AND NOT APPLE)
+	list(APPEND EXTRA_LIBS "-lGL -lGLU -lX11")
+endif()
+
+# ------------------------------------------
 # GENERATE ZYKLON LIBRARY (STATIC OR SHARED)
 # ------------------------------------------
 if(ZYKLON_BUILD_SHARED)
@@ -158,12 +173,21 @@ if(ZYKLON_BUILD_SHARED)
 	set_target_properties(${PROJECT_NAME} PROPERTIES 
 		RUNTIME_OUTPUT_DIRECTORY "${CMAKE_SOURCE_DIR}/bin/${PROJECT_NAME}-${CMAKE_BUILD_TYPE}"
 	)
-	# Copy shared library properties to static version
+	target_compile_features(${PROJECT_NAME}_static PUBLIC cxx_std_20)
 	target_link_libraries(${PROJECT_NAME}_static ${EXTRA_LIBS} glfw glad zyklon_profiler_header_only glm imgui-test spdlog stb assimp)
-	target_include_directories(${PROJECT_NAME}_static PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/vendor ${CMAKE_CURRENT_SOURCE_DIR}/src)
+	target_include_directories(${PROJECT_NAME}_static
+		PUBLIC		${CMAKE_CURRENT_SOURCE_DIR}/vendor
+		PUBLIC		${CMAKE_CURRENT_SOURCE_DIR}/src
+		PUBLIC		${ZYKLON_DIRECTORY}
+		PRIVATE		${RENDERER_DIRECTORY}
+		PRIVATE		${IMGUI_DIRECTORY}
+		PRIVATE		${PLATFORM_DIRECTORY}
+	)
 else()
 	add_library(${PROJECT_NAME} STATIC ${ZYKLON_SOURCE_FILES})
 endif()
+
+target_compile_features(${PROJECT_NAME} PUBLIC cxx_std_20)
 
 # ------------------------------------------
 # EXTERNAL
@@ -220,16 +244,6 @@ else()
 	target_compile_definitions(${PROJECT_NAME} PRIVATE -DZYKLON_ENABLE_OPENGL)
 endif()
 
-if (APPLE)
-	list (APPEND EXTRA_LIBS "-framework OpenGL")
-elseif(WIN32)
-	list (APPEND EXTRA_LIBS "-lgu32 -lopengl32")
-	# set(CMAKE_EXE_LINKER_FLAGS "-std=gnu99 -static -static-libgcc -static-libstdc++ -mwindows")
-	set(CMAKE_EXE_LINKER_FLAGS "-static-libstdc++ -mwindows")
-elseif(UNIX AND NOT APPLE)
-	list(APPEND EXTRA_LIBS "-lGL -lGLU -lX11")
-endif()
-
 set(IMGUI_EXAMPLES OFF)
 set(IMGUI_IMPL_SDL OFF)
 set(VORO_BUILD_SHARED_LIBS OFF)
@@ -274,8 +288,12 @@ target_include_directories(${PROJECT_NAME}
 		set(ZYKLON_EXAMPLE_TARGET Zyklon)
 	endif()
 
-	add_subdirectory(examples/Sandbox)
-	add_subdirectory(examples/Gravity)
-	add_subdirectory(examples/BasicModel)
-	add_subdirectory(examples/BasicModelDLL)
+	add_subdirectory(examples)
 # endif()
+
+# ------------------------------------------
+# DOCUMENTATION (DOXYGEN)
+# ------------------------------------------
+if(ZYKLON_ENABLE_DOXYGEN)
+	enable_doxygen()
+endif()
