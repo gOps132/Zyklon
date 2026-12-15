@@ -35,10 +35,17 @@ void ImGuiLayer::onAttach()
 	// io.ConfigFlags |= ImGuiConfigFlags_NavEnableGamepad;      // Enable
 	// Gamepad Controls
 	io.ConfigFlags |= ImGuiConfigFlags_DockingEnable;	// Enable Docking
+#if defined(__APPLE__)
+	// NOTE: the OpenGL3 backend cannot render ImGui platform windows into
+	// their own framebuffer on macOS (they share the context of the main
+	// window), which leaves garbage rectangles in the main window. Keep
+	// every panel docked inside the main viewport instead.
+#else
 	io.ConfigFlags |= ImGuiConfigFlags_ViewportsEnable; // Enable Multi-Viewport
 														// / Platform Windows
 	// io.ConfigFlags |= ImGuiConfigFlags_ViewportsNoTaskBarIcons;
 	// io.ConfigFlags |= ImGuiConfigFlags_ViewportsNoMerge;
+#endif
 
 	// Setup Dear ImGui style
 	ImGui::StyleColorsDark();
@@ -89,7 +96,7 @@ void ImGuiLayer::end()
 
 	Application &app = Application::get();
 	io.DisplaySize =
-		ImVec2(app.getWindow().getWidth(), app.getWindow().getWidth());
+		ImVec2(app.getWindow().getWidth(), app.getWindow().getHeight());
 
 	// Rendering
 	ImGui::Render();
