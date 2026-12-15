@@ -15,7 +15,11 @@ public:
 private:
 	uint64_t m_UUID;
 };
+
+inline uint64_t format_as(const UUID &uuid) { return static_cast<uint64_t>(uuid); }
+
 } // namespace Zyklon
+
 
 // custom std::hash template to handle type zyklon::uuid
 namespace std {

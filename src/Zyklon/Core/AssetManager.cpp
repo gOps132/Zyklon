@@ -67,7 +67,7 @@ AssetManager::~AssetManager()
 
 bool AssetManager::loadModel(const std::filesystem::path &p_filepath)
 {
-	ZYKLON_CORE_INFO("{0}", p_filepath);
+	ZYKLON_CORE_INFO("{0}", p_filepath.string());
 	if (m_model_asset_data_cache.count(p_filepath.string())) {
 		ZYKLON_CORE_INFO("Model '{0}' already loaded and cached.",
 						 p_filepath.string());
@@ -355,7 +355,7 @@ AssetManager::instantiateModel(const std::filesystem::path &model_filepath,
 	auto it = m_model_asset_data_cache.find(model_filepath);
 	if (it == m_model_asset_data_cache.end()) {
 		ZYKLON_CORE_ERROR("AssetManager: Model '{0}' not found in cache.",
-						  model_filepath);
+						  model_filepath.string());
 		return nullptr;
 	}
 
