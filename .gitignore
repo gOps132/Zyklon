@@ -1,5 +1,6 @@
 # build related directories
 build/
+build-*/
 bin/
 cmake-build-debug/
 .cache/
@@ -9,6 +10,10 @@ imgui.ini
 
 # Platform Generated files
 .DS_Store
+
+# Draw.io temporary and lock files
+.$*.bkp
+.$*.dtmp
  
 # Prerequisites
 *.d

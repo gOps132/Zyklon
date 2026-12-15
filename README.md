@@ -1,87 +1,82 @@
 # Zyklon
 
-This project is based on the Hazel Game Engine
+Zyklon is a 3D-first C++20 game engine built as a hands-on graphics, systems, and architecture learning and portfolio project. It targets cross-platform desktop environments (macOS, Linux, and Windows) with CMake, GLFW, OpenGL (via GLAD), Assimp, glm, spdlog, stb, and Dear ImGui.
 
-right now I am just following the game engine series and trying to wrap my head around it.
+See [docs/architecture.md](docs/architecture.md) for a factual overview of the current engine modules, runtime loop, rendering subsystem, scene/asset pipeline, and build setup.
 
-Currently trying scaling it into some serious hobby project.
+## Features
 
-## Citations
+- **Core Runtime:** Application lifecycle, layer/overlay stack, blocking event dispatch, GLFW windowing and polling input, `spdlog` logging, UUIDs, and Dear ImGui overlay integration.
+- **OpenGL Rendering:** Abstracted `Renderer` / `RendererAPI` / `RenderCommand` layer with OpenGL 3.3+ backend, vertex/index buffers, vertex arrays, single-file `#shader` parsing and `ShaderLibrary`, `Texture2D`, `Mesh`, `BasicLitMaterial`, perspective/orthographic cameras, and orbit/panning camera controls.
+- **Scene & Asset Pipeline:** `SceneManager`, `Scene`, hierarchical `GameObject` transforms, `Component` / `MeshRendererComponent`, and `AssetManager` model import and caching via Assimp.
 
-### Mostly implemented
+## Prerequisites
 
-https://github.com/TheCherno/Hazel
+- C++20 compiler (Clang, GCC, or MSVC)
+- CMake 3.14+
+- OpenGL 3.3+ drivers / system OpenGL libraries
+- *(Optional)* Doxygen + Graphviz (`dot`) for API documentation
 
-Watch the Hazel Game Engine Series
-https://www.youtube.com/playlist?list=PLlrATfBNZ98dC-V-N3m0Go4deliWHPFwT
+## Building
 
-Watch the OpenGL Series
-https://www.youtube.com/watch?v=W3gAzLwfIP0&list=PLlrATfBNZ98foTJPJ_Ev03o2oq3-GGOS2
-
-
-### Libraries used
-* spdlog
-* glad
-* glfw
-* glm
-* imgui
-* stb_image
-* Debugbreak
-
-### Other Used
-* cmake modules from Jason Turners cpp_starter_project
-    * https://github.com/lefticus/cpp_starter_project
-
-### Initial Setup (Terminal):
-
-NOT TESTED ON WINDOWS
+### 1. Clone and initialize submodules
 
 ```sh
-    $ git clone https://github.com/gOps132/Zyklon
-    
-    $ cd scripts
-    $ bash pull.sh
-
-    AND
-    
-    $ bash build.sh 
+git clone --recursive https://github.com/gOps132/Zyklon.git
+cd Zyklon
 ```
 
-### Initial Setup (VSCode):
+If already cloned without `--recursive`:
 
 ```sh
-    $ git clone https://github.com/gOps132/Zyklon
-    
-    $ cd Zyklon
-    $ code .
-    
-    // Build root CMakefile
-    shortcut: cmd + shift + b
-    // click on "Build_And_Run_Selected_CMake_Target"
+git submodule update --init --recursive
 ```
 
-### NOTE:
+### 2. Configure and build (static library, default)
 
-CMake Version <= 3.14
+```sh
+cmake -S . -B build -DCMAKE_BUILD_TYPE=Debug
+cmake --build build --parallel
+```
 
-I made a specific task to run the currently selected executable at the workspace directory using vscode cmake-tools.
+### 3. Shared library build (`ZYKLON_BUILD_SHARED`)
 
-VScode tasks are made to facilitate running the project in the workspace directory
+```sh
+cmake -S . -B build-shared -DCMAKE_BUILD_TYPE=Debug -DZYKLON_BUILD_SHARED=ON
+cmake --build build-shared --parallel
+```
 
-Many thanks to Master Cherno, Jason Turner, Craig Scott and etc. for the amazingly useful content.``
+### 4. Generate API documentation (`ZYKLON_ENABLE_DOXYGEN`)
 
-### Naming Convention
+```sh
+cmake -S . -B build -DCMAKE_BUILD_TYPE=Debug -DZYKLON_ENABLE_DOXYGEN=ON
+cmake --build build --target doxygen-docs
+```
 
-- classes, structs and enums: PascalCase
+HTML output is generated under `<build-dir>/docs/doxygen/html/index.html`.
 
-- methods and functions: camelCase
+## Running Examples
 
-- properties and variables: snake_case
+Executables are written to `bin/<Target>-<BuildType>/`. Run them from the repository root so relative asset and shader paths resolve cleanly:
 
-### TODOS:
+```sh
+./bin/Sandbox-Debug/Sandbox
+./bin/Gravity-Debug/Gravity
+```
 
-[ ] Add an object system with default primitivess
-[ ] Add a physics system
-[ ] Code base for platform and graphics API'S is getting kinda big so refractor those into its
-	own directory
-[ ] Add uniform optimizations to openGL API
+### Included Examples
+
+- **`Sandbox`** (`examples/Sandbox/`): Main day-to-day engine sandbox exercising `<Zyklon/Zyklon.h>`, Assimp glTF model loading (Stanford Bunny), `SceneManager`, `AssetManager`, orbit/panning camera controls, and Dear ImGui panels.
+- **`Gravity`** (`examples/Gravity/`): Procedural UV-sphere and N-body gravitational physics simulation demo.
+
+## Documentation
+
+- [Architecture Overview](docs/architecture.md)
+- [Math & Graphics Resources](docs/resources.md)
+- [Architecture Diagram](docs/diagram.drawio)
+
+## Naming Conventions
+
+- Classes, structs, and enums: `PascalCase`
+- Methods and functions: `camelCase`
+- Properties and variables: `snake_case`
