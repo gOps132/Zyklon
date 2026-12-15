@@ -34,7 +34,7 @@ public:
 private:
 	// std::vector<ShaderUniform> m_shader_uniforms;
 	ShaderProgramSource m_shader_source;
-	uint32_t m_renderer_id;
+	uint32_t m_renderer_id = 0;
 	std::string m_name;
 };
 

@@ -82,6 +82,19 @@ OpenGLShader::OpenGLShader(const std::filesystem::path &p_filepath)
 	ZYKLON_CORE_INFO("Loading shader: {0}", p_filepath.c_str());
 	m_shader_source = parseShader(p_filepath);
 
+	// an empty stage compiles and links without any error, which would give
+	// us a program without attributes or uniforms -> broken (corrupted)
+	// rendering instead of a clear error message
+	if (m_shader_source.vertexSource.empty() ||
+		m_shader_source.fragmentSource.empty()) {
+		ZYKLON_CORE_ERROR("Shader '{0}' has no {1} source, aborting load!",
+						  p_filepath.string(),
+						  m_shader_source.vertexSource.empty() ? "vertex"
+															   : "fragment");
+		m_is_valid = false;
+		return;
+	}
+
 	// create an empty vertex shader handle
 	unsigned int vertexShader = glCreateShader(GL_VERTEX_SHADER);
 
@@ -110,6 +123,7 @@ OpenGLShader::OpenGLShader(const std::filesystem::path &p_filepath)
 		ZYKLON_CORE_ERROR("{0}", infoLog.data());
 		ZYKLON_CORE_ASSERT(false, "Vertex Shader Compilation Error")
 
+		m_is_valid = false;
 		return;
 	}
 
@@ -142,6 +156,7 @@ OpenGLShader::OpenGLShader(const std::filesystem::path &p_filepath)
 		ZYKLON_CORE_ERROR("{0}", infoLog.data());
 		ZYKLON_CORE_ASSERT(false, "Fragment Shader Compilation Error")
 
+		m_is_valid = false;
 		return;
 	}
 
@@ -171,6 +186,7 @@ OpenGLShader::OpenGLShader(const std::filesystem::path &p_filepath)
 
 		// We don't need the program anymore.
 		GLCall(glDeleteProgram(m_renderer_id));
+		m_renderer_id = 0;
 		// Don't leak shaders either.
 		GLCall(glDeleteShader(vertexShader));
 		GLCall(glDeleteShader(fragmentShader));
@@ -178,6 +194,7 @@ OpenGLShader::OpenGLShader(const std::filesystem::path &p_filepath)
 		ZYKLON_CORE_ERROR("{0}", infoLog.data());
 		ZYKLON_CORE_ASSERT(false, "Shader Compilation Error")
 
+		m_is_valid = false;
 		return;
 	}
 
@@ -186,7 +203,11 @@ OpenGLShader::OpenGLShader(const std::filesystem::path &p_filepath)
 	GLCall(glDetachShader(m_renderer_id, fragmentShader));
 }
 
-OpenGLShader::~OpenGLShader() { GLCall(glDeleteProgram(m_renderer_id)); }
+OpenGLShader::~OpenGLShader()
+{
+	if (m_renderer_id)
+		GLCall(glDeleteProgram(m_renderer_id));
+}
 
 void OpenGLShader::bind() { GLCall(glUseProgram(m_renderer_id)); }
 

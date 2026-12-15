@@ -42,9 +42,17 @@ public:
 
 	virtual const std::string &getName() const = 0;
 
+	// A shader is only usable if it compiled and linked successfully. Loading
+	// a malformed or missing shader file must not silently produce a broken
+	// program.
+	virtual bool isValid() const { return m_is_valid; }
+
 	static Shader *create(const std::filesystem::path &p_filepath);
 
 	static ShaderProgramSource parseShader(const std::string &p_filePath);
+
+protected:
+	bool m_is_valid = true;
 };
 
 } // namespace Zyklon
