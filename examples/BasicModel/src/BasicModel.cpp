@@ -34,36 +34,47 @@ ExampleLayer::ExampleLayer() : Layer("Example")
 	Zyklon::SceneManager::getInstance().addScene(m_my_scene);
 	Zyklon::SceneManager::getInstance().setCurrentScene(m_my_scene);
 
-	std::filesystem::path bunny_model_path = "examples/BasicModel/Assets/Models/stanford_bunny/scene.gltf";
+	std::filesystem::path bunny_model_path =
+		"examples/BasicModel/Assets/Models/stanford_bunny/scene.gltf";
 	if (!std::filesystem::exists(bunny_model_path)) {
-		ZYKLON_CORE_ERROR("Model file not found: {0}", bunny_model_path.string());
+		ZYKLON_CORE_ERROR("Model file not found: {0}",
+						  bunny_model_path.string());
 		return;
 	}
-	
+
 	Zyklon::Ref<Zyklon::Shader> custom_lit_shader =
-    Zyklon::ShaderLibrary::getInstance().load(
-		"BasicLitShader", "examples/BasicModel/Assets/Shaders/BasicLit.shader"
-	);
+		Zyklon::ShaderLibrary::getInstance().load(
+			"BasicLitShader",
+			"examples/BasicModel/Assets/Shaders/BasicLit.shader");
 
-	bool model_loaded = Zyklon::AssetManager::getInstance().loadModel(bunny_model_path);
-    if (model_loaded) {
-        ZYKLON_INFO("Successfully loaded model: {0}", bunny_model_path.string());
-        m_bunny_model_root = Zyklon::AssetManager::getInstance().instantiateModel(bunny_model_path, m_my_scene);
-        if (m_bunny_model_root) {
-            m_bunny_model_root->setName("Stanford_Bunny");
-            m_bunny_model_root->setLocalPosition({0.0f, 0.0f, 0.0f});
-            
-            m_selected_game_object = m_bunny_model_root;
-            m_orbit->setTarget(m_bunny_model_root->getLocalPosition());
-            
-            ZYKLON_CORE_INFO("Model instantiated with {0} GameObjects in scene", m_my_scene->getAllGameObjects().size());
-        } else {
-            ZYKLON_CORE_ERROR("Failed to instantiate Stanford Bunny model from '{0}'", bunny_model_path.string());
-        }
-    } else {
-        ZYKLON_CORE_ERROR("Failed to load Stanford Bunny model from '{0}'", bunny_model_path.string());
-    }
+	bool model_loaded =
+		Zyklon::AssetManager::getInstance().loadModel(bunny_model_path);
+	if (model_loaded) {
+		ZYKLON_INFO("Successfully loaded model: {0}",
+					bunny_model_path.string());
+		m_bunny_model_root =
+			Zyklon::AssetManager::getInstance().instantiateModel(
+				bunny_model_path, m_my_scene);
+		if (m_bunny_model_root) {
+			m_bunny_model_root->setName("Stanford_Bunny");
+			m_bunny_model_root->setLocalPosition({0.0f, 0.0f, 0.0f});
 
+			m_selected_game_object = m_bunny_model_root;
+			m_orbit->setTarget(m_bunny_model_root->getLocalPosition());
+
+			ZYKLON_CORE_INFO("Model instantiated with {0} GameObjects in scene",
+							 m_my_scene->getAllGameObjects().size());
+		}
+		else {
+			ZYKLON_CORE_ERROR(
+				"Failed to instantiate Stanford Bunny model from '{0}'",
+				bunny_model_path.string());
+		}
+	}
+	else {
+		ZYKLON_CORE_ERROR("Failed to load Stanford Bunny model from '{0}'",
+						  bunny_model_path.string());
+	}
 }
 
 void ExampleLayer::onUpdate(Zyklon::Timestep ts)
@@ -73,7 +84,8 @@ void ExampleLayer::onUpdate(Zyklon::Timestep ts)
 			m_orbit->setTarget(m_bunny_model_root->getLocalPosition());
 		}
 		m_orbit->onUpdate(ts); // Update orbit controls
-	} else {
+	}
+	else {
 		m_panning->onUpdate(ts); // Update panning controls
 	}
 }
@@ -94,7 +106,6 @@ void ExampleLayer::onEvent(Zyklon::Event &event)
 
 	// Global key presses for mode switching and cycling target
 	if (event.getEventType() == Zyklon::EventType::KeyPressed) {
-
 	}
 }
 
@@ -126,7 +137,8 @@ void ExampleLayer::onImguiRender()
 	if (ImGui::Button("reset camera"))
 		resetState();
 	ImGui::Text("Application Average %.3f ms/frame (%.1f FPS)",
-				static_cast<double>(1000.0f / ImGui::GetIO().Framerate), static_cast<double>(ImGui::GetIO().Framerate));
+				static_cast<double>(1000.0f / ImGui::GetIO().Framerate),
+				static_cast<double>(ImGui::GetIO().Framerate));
 	ImGui::End();
 
 	ImGui::Begin("All States");
