@@ -28,7 +28,7 @@ jobs:
 
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v6
         with:
           submodules: recursive
 
@@ -58,7 +58,9 @@ jobs:
           -DGLFW_BUILD_DOCS=OFF
 
       - name: Build
-        run: cmake --build build --parallel
+        run: |
+          jobs=$(nproc 2>/dev/null || sysctl -n hw.ncpu 2>/dev/null || echo 4)
+          cmake --build build --parallel "$jobs"
 
       - name: Test
         run: ctest --test-dir build --output-on-failure
