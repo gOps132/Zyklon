@@ -291,9 +291,26 @@ target_include_directories(${PROJECT_NAME}
 	add_subdirectory(examples)
 # endif()
 
-option(ZYKLON_BUILD_TESTS "Build Zyklon regression tests" OFF)
+option(ZYKLON_BUILD_TESTS "Build Zyklon unit and regression tests" OFF)
 if(ZYKLON_BUILD_TESTS)
 	enable_testing()
+
+	set(DOCTEST_WITH_TESTS OFF CACHE BOOL "" FORCE)
+	set(DOCTEST_WITH_MAIN_IN_STATIC_LIB OFF CACHE BOOL "" FORCE)
+	set(DOCTEST_NO_INSTALL ON CACHE BOOL "" FORCE)
+	add_subdirectory(lib/doctest)
+
+	add_executable(ZyklonUnitTests
+		tests/unit/TestMain.cpp
+		tests/unit/UUIDTests.cpp
+		tests/unit/GameObjectTests.cpp
+		tests/unit/LayerAndEventTests.cpp
+		tests/unit/BufferLayoutTests.cpp
+		tests/unit/CameraAndSceneTests.cpp
+	)
+	target_link_libraries(ZyklonUnitTests PRIVATE ${ZYKLON_EXAMPLE_TARGET} doctest::doctest)
+	add_test(NAME ZyklonUnitTests COMMAND ZyklonUnitTests)
+
 	add_executable(ZyklonRegression tests/Regression.cpp)
 	target_link_libraries(ZyklonRegression PRIVATE ${ZYKLON_EXAMPLE_TARGET} glad)
 	add_test(NAME ZyklonRegression COMMAND ZyklonRegression)

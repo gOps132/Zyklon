@@ -53,8 +53,8 @@ formats. Set `CMAKE_BUILD_PARALLEL_LEVEL` to limit concurrent jobs. Inspect
 compiler cache hits with `ccache -s`; an unchanged build skips compilation entirely.
 
 ```sh
-./scripts/build.sh debug ZyklonRegression EntryPointRegression
-ctest --test-dir build/local-debug -R 'Regression$' --output-on-failure
+./scripts/build.sh debug ZyklonUnitTests ZyklonRegression EntryPointRegression
+ctest --test-dir build/local-debug --output-on-failure
 ```
 
 ### 2. Configure and build (static library, default)

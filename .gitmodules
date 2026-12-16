@@ -28,3 +28,6 @@
 [submodule "lib/debugbreak"]
 	path = lib/debugbreak
 	url = https://github.com/gOps132/debugbreak.git
+[submodule "lib/doctest"]
+	path = lib/doctest
+	url = https://github.com/doctest/doctest.git
