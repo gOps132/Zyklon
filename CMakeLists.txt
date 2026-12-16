@@ -58,6 +58,7 @@ option(ZYKLON_ENABLE_DOXYGEN "Enable Doxygen documentation builds" OFF)
 
 set(ZYKLON_DIRECTORY 	"${CMAKE_CURRENT_SOURCE_DIR}/src/Zyklon")
 set(ASSETS_DIRECTORY 	"${CMAKE_CURRENT_SOURCE_DIR}/assets")
+set(ZYKLON_OUTPUT_ROOT "${CMAKE_SOURCE_DIR}/bin" CACHE PATH "Zyklon output directory")
 set(CORE_DIRECTORY		"${ZYKLON_DIRECTORY}/Core")
 set(IMGUI_DIRECTORY 	"${ZYKLON_DIRECTORY}/Imgui")
 set(RENDERER_DIRECTORY 	"${ZYKLON_DIRECTORY}/Renderer")
@@ -171,7 +172,7 @@ if(ZYKLON_BUILD_SHARED)
 	add_library(${PROJECT_NAME} SHARED ${ZYKLON_SOURCE_FILES})
 	add_library(${PROJECT_NAME}_static STATIC ${ZYKLON_SOURCE_FILES})
 	set_target_properties(${PROJECT_NAME} PROPERTIES 
-		RUNTIME_OUTPUT_DIRECTORY "${CMAKE_SOURCE_DIR}/bin/${PROJECT_NAME}-${CMAKE_BUILD_TYPE}"
+		RUNTIME_OUTPUT_DIRECTORY "${ZYKLON_OUTPUT_ROOT}/${PROJECT_NAME}-${CMAKE_BUILD_TYPE}"
 	)
 	target_compile_features(${PROJECT_NAME}_static PUBLIC cxx_std_20)
 	target_link_libraries(${PROJECT_NAME}_static ${EXTRA_LIBS} glfw glad zyklon_profiler_header_only glm imgui-test spdlog stb assimp)
@@ -211,8 +212,8 @@ set_target_properties(${PROJECT_NAME} PROPERTIES
 	SOVERSION	${PROJECT_VERSION_MAJOR}
 	VERSION		${PROJECT_VERSION}
 
-	LIBRARY_OUTPUT_DIRECTORY	"${CMAKE_SOURCE_DIR}/bin/${PROJECT_NAME}-${CMAKE_BUILD_TYPE}"
-	ARCHIVE_OUTPUT_DIRECTORY	"${CMAKE_SOURCE_DIR}/bin/${PROJECT_NAME}-${CMAKE_BUILD_TYPE}"
+	LIBRARY_OUTPUT_DIRECTORY	"${ZYKLON_OUTPUT_ROOT}/${PROJECT_NAME}-${CMAKE_BUILD_TYPE}"
+	ARCHIVE_OUTPUT_DIRECTORY	"${ZYKLON_OUTPUT_ROOT}/${PROJECT_NAME}-${CMAKE_BUILD_TYPE}"
 
 	DEFINITIONS -Dzyklon_EXPORTS
 )
@@ -290,6 +291,17 @@ target_include_directories(${PROJECT_NAME}
 
 	add_subdirectory(examples)
 # endif()
+
+option(ZYKLON_BUILD_TESTS "Build Zyklon regression tests" OFF)
+if(ZYKLON_BUILD_TESTS)
+	enable_testing()
+	add_executable(ZyklonRegression tests/Regression.cpp)
+	target_link_libraries(ZyklonRegression PRIVATE ${ZYKLON_EXAMPLE_TARGET} glad)
+	add_test(NAME ZyklonRegression COMMAND ZyklonRegression)
+	add_executable(EntryPointRegression tests/EntryPoint.cpp)
+	target_include_directories(EntryPointRegression PRIVATE src)
+	add_test(NAME EntryPointRegression COMMAND EntryPointRegression)
+endif()
 
 # ------------------------------------------
 # DOCUMENTATION (DOXYGEN)

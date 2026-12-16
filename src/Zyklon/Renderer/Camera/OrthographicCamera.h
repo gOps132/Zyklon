@@ -15,6 +15,8 @@ public:
 	// or rotation not optimal if doing every single transform but were going to
 	// do it anyway
 	virtual void recalculateViewMatrix() override;
+	// Perspective settings do not apply to an orthographic projection.
+	void recalculatePerspectiveMatrix(float, float, float, float) override {}
 };
 
 }; // namespace Zyklon
