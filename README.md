@@ -32,18 +32,20 @@ If already cloned without `--recursive`:
 git submodule update --init --recursive
 ```
 
-### Fast local builds
+### Fast local builds (one-command build)
 
-Run from the repository root. Each mode reuses its own build tree and binaries.
+Run from the repository root (`./scripts/build.sh` also initializes missing
+submodules automatically). Each mode reuses its own build tree and binaries.
 The script prefers Ninja for new trees and automatically uses `ccache` or
 `sccache` when available. On macOS, install them with `brew install ninja ccache`.
 
 ```sh
-bash scripts/build.sh                # Debug, both examples, glTF/GLB imports only
-bash scripts/build.sh debug Sandbox  # Rebuild just Sandbox and its dependencies
-bash scripts/build.sh full           # Debug with all default Assimp formats
-bash scripts/build.sh release        # Release with all default Assimp formats
+./scripts/build.sh                # Debug: Zyklon, Sandbox, and Gravity (glTF/GLB imports only)
+./scripts/build.sh debug Sandbox  # Rebuild just Sandbox and its dependencies
+./scripts/build.sh full           # Debug with all default Assimp formats
+./scripts/build.sh release        # Release with all default Assimp formats
 ./build/local-debug/bin/Sandbox-Debug/Sandbox
+./build/local-debug/bin/Gravity-Debug/Gravity
 ```
 
 The fast Debug profile skips Assimp exporters. Use `full` for other model
@@ -51,7 +53,7 @@ formats. Set `CMAKE_BUILD_PARALLEL_LEVEL` to limit concurrent jobs. Inspect
 compiler cache hits with `ccache -s`; an unchanged build skips compilation entirely.
 
 ```sh
-bash scripts/build.sh debug ZyklonRegression EntryPointRegression
+./scripts/build.sh debug ZyklonRegression EntryPointRegression
 ctest --test-dir build/local-debug -R 'Regression$' --output-on-failure
 ```
 
