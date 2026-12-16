@@ -15,10 +15,10 @@ if(MSVC)
 endif()
 
 set(HEADER_DIR ${CMAKE_CURRENT_SOURCE_DIR}/src/header)
-set(VENDOR_DIR ${CMAKE_CURRENT_SOURCE_DIR}/src/vendor)
 
 add_subdirectory(lib/glfw)
 add_subdirectory(lib/glad)
+add_subdirectory(lib/debugbreak)
 add_subdirectory(lib/glm)
 add_subdirectory(lib/spdlog)
 add_subdirectory(lib/ZyklonProfiler)
@@ -175,9 +175,8 @@ if(ZYKLON_BUILD_SHARED)
 		RUNTIME_OUTPUT_DIRECTORY "${ZYKLON_OUTPUT_ROOT}/${PROJECT_NAME}-${CMAKE_BUILD_TYPE}"
 	)
 	target_compile_features(${PROJECT_NAME}_static PUBLIC cxx_std_20)
-	target_link_libraries(${PROJECT_NAME}_static ${EXTRA_LIBS} glfw glad zyklon_profiler_header_only glm imgui-test spdlog stb assimp)
+	target_link_libraries(${PROJECT_NAME}_static ${EXTRA_LIBS} glfw glad debugbreak zyklon_profiler_header_only glm imgui-test spdlog stb assimp)
 	target_include_directories(${PROJECT_NAME}_static
-		PUBLIC		${CMAKE_CURRENT_SOURCE_DIR}/vendor
 		PUBLIC		${CMAKE_CURRENT_SOURCE_DIR}/src
 		PUBLIC		${ZYKLON_DIRECTORY}
 		PRIVATE		${RENDERER_DIRECTORY}
@@ -254,6 +253,7 @@ target_link_libraries(
 		PRIVATE		glfw
 		PRIVATE		glad
 		
+		PUBLIC		debugbreak
 		PUBLIC		zyklon_profiler_header_only
 		PUBLIC		glm
 		PUBLIC		imgui-test
@@ -268,7 +268,6 @@ target_precompile_headers(
 )
 
 target_include_directories(${PROJECT_NAME}
-	PUBLIC		${CMAKE_CURRENT_SOURCE_DIR}/vendor
 	PUBLIC		${CMAKE_CURRENT_SOURCE_DIR}/src
 	PUBLIC		${ZYKLON_DIRECTORY}
 
