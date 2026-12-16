@@ -26,8 +26,7 @@ examples/
 
 assets/Shaders/BasicLit.shader    # Engine default lit shader loaded by AssetManager
 cmake/                            # CMake helpers (CompilerWarnings, StaticAnalyzers, Doxygen, etc.)
-lib/                              # Third-party submodules + vendored GLAD
-vendor/                           # Single-header debugbreak.h
+lib/                              # Third-party submodules (including glad and debugbreak)
 ```
 
 ### Public Umbrella Header (`<Zyklon/Zyklon.h>`)
@@ -120,8 +119,7 @@ The renderer separates graphics-API-agnostic interfaces under `src/Zyklon/Render
 - **Platform Linking:** Links `-framework OpenGL` on macOS, `-lGL -lGLU -lX11` on Linux, and `-lgu32 -lopengl32` on Windows, with platform macros `ZYKLON_PLATFORM_MACOS` / `ZYKLON_PLATFORM_LINUX` / `ZYKLON_PLATFORM_WINDOWS`.
 - **Output Layout:** Targets write library/binary outputs to `bin/<Target>-<CMAKE_BUILD_TYPE>/`.
 - **Third-Party Dependencies (`lib/`):**
-  - Submodules: `glfw`, `glm`, `spdlog`, `ZyklonProfiler`, `imgui-test` (active docking branch), `imgui-cmake` (present in `.gitmodules` but commented out in `CMakeLists.txt`), `stb`, `assimp`.
-  - Vendored directly in repo: `lib/glad` (OpenGL loader) and `vendor/debugbreak.h`.
+  - Submodules: `glfw`, `glad` (OpenGL loader), `debugbreak` (breakpoint helper), `glm`, `spdlog`, `ZyklonProfiler`, `imgui-test` (active docking branch), `imgui-cmake` (present in `.gitmodules` but commented out in `CMakeLists.txt`), `stb`, `assimp`.
 - **Examples (`examples/CMakeLists.txt`):** Builds `Sandbox` (promoted from `BasicModel`; Stanford Bunny glTF + `AssetManager` + `SceneManager` + `OrbitControls`/`PanningControls` + ImGui) and `Gravity` (procedural `UVSphere` + N-body `Physics` simulation).
 
 ## Questions

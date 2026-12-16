@@ -29,14 +29,12 @@ function(enable_doxygen)
 
     set(DOXYGEN_EXCLUDE
       "${PROJECT_SOURCE_DIR}/lib"
-      "${PROJECT_SOURCE_DIR}/vendor"
       "${PROJECT_SOURCE_DIR}/build"
       "${PROJECT_SOURCE_DIR}/bin"
       "${CMAKE_BINARY_DIR}"
     )
     set(DOXYGEN_EXCLUDE_PATTERNS
       "*/lib/*"
-      "*/vendor/*"
       "*/build/*"
       "*/build-*/*"
       "*/bin/*"
