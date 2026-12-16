@@ -1,6 +1,6 @@
 [submodule "lib/ZyklonProfiler"]
 	path = lib/ZyklonProfiler
-	url = git@github.com:gOps132/ZyklonProfiler.git
+	url = https://github.com/gOps132/ZyklonProfiler.git
 [submodule "lib/glfw"]
 	path = lib/glfw
 	url = https://github.com/glfw/glfw
@@ -15,7 +15,7 @@
 	url = https://github.com/gabime/spdlog.git
 [submodule "lib/stb"]
 	path = lib/stb
-	url = git@github.com:gOps132/stb.git
+	url = https://github.com/gOps132/stb.git
 [submodule "lib/assimp"]
 	path = lib/assimp
 	url = https://github.com/assimp/assimp.git
