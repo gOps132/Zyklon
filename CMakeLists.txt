@@ -15,10 +15,10 @@ if(MSVC)
 endif()
 
 set(HEADER_DIR ${CMAKE_CURRENT_SOURCE_DIR}/src/header)
-set(VENDOR_DIR ${CMAKE_CURRENT_SOURCE_DIR}/src/vendor)
 
 add_subdirectory(lib/glfw)
 add_subdirectory(lib/glad)
+add_subdirectory(lib/debugbreak)
 add_subdirectory(lib/glm)
 add_subdirectory(lib/spdlog)
 add_subdirectory(lib/ZyklonProfiler)
@@ -58,6 +58,7 @@ option(ZYKLON_ENABLE_DOXYGEN "Enable Doxygen documentation builds" OFF)
 
 set(ZYKLON_DIRECTORY 	"${CMAKE_CURRENT_SOURCE_DIR}/src/Zyklon")
 set(ASSETS_DIRECTORY 	"${CMAKE_CURRENT_SOURCE_DIR}/assets")
+set(ZYKLON_OUTPUT_ROOT "${CMAKE_SOURCE_DIR}/bin" CACHE PATH "Zyklon output directory")
 set(CORE_DIRECTORY		"${ZYKLON_DIRECTORY}/Core")
 set(IMGUI_DIRECTORY 	"${ZYKLON_DIRECTORY}/Imgui")
 set(RENDERER_DIRECTORY 	"${ZYKLON_DIRECTORY}/Renderer")
@@ -171,12 +172,11 @@ if(ZYKLON_BUILD_SHARED)
 	add_library(${PROJECT_NAME} SHARED ${ZYKLON_SOURCE_FILES})
 	add_library(${PROJECT_NAME}_static STATIC ${ZYKLON_SOURCE_FILES})
 	set_target_properties(${PROJECT_NAME} PROPERTIES 
-		RUNTIME_OUTPUT_DIRECTORY "${CMAKE_SOURCE_DIR}/bin/${PROJECT_NAME}-${CMAKE_BUILD_TYPE}"
+		RUNTIME_OUTPUT_DIRECTORY "${ZYKLON_OUTPUT_ROOT}/${PROJECT_NAME}-${CMAKE_BUILD_TYPE}"
 	)
 	target_compile_features(${PROJECT_NAME}_static PUBLIC cxx_std_20)
-	target_link_libraries(${PROJECT_NAME}_static ${EXTRA_LIBS} glfw glad zyklon_profiler_header_only glm imgui-test spdlog stb assimp)
+	target_link_libraries(${PROJECT_NAME}_static ${EXTRA_LIBS} glfw glad debugbreak zyklon_profiler_header_only glm imgui-test spdlog stb assimp)
 	target_include_directories(${PROJECT_NAME}_static
-		PUBLIC		${CMAKE_CURRENT_SOURCE_DIR}/vendor
 		PUBLIC		${CMAKE_CURRENT_SOURCE_DIR}/src
 		PUBLIC		${ZYKLON_DIRECTORY}
 		PRIVATE		${RENDERER_DIRECTORY}
@@ -211,8 +211,8 @@ set_target_properties(${PROJECT_NAME} PROPERTIES
 	SOVERSION	${PROJECT_VERSION_MAJOR}
 	VERSION		${PROJECT_VERSION}
 
-	LIBRARY_OUTPUT_DIRECTORY	"${CMAKE_SOURCE_DIR}/bin/${PROJECT_NAME}-${CMAKE_BUILD_TYPE}"
-	ARCHIVE_OUTPUT_DIRECTORY	"${CMAKE_SOURCE_DIR}/bin/${PROJECT_NAME}-${CMAKE_BUILD_TYPE}"
+	LIBRARY_OUTPUT_DIRECTORY	"${ZYKLON_OUTPUT_ROOT}/${PROJECT_NAME}-${CMAKE_BUILD_TYPE}"
+	ARCHIVE_OUTPUT_DIRECTORY	"${ZYKLON_OUTPUT_ROOT}/${PROJECT_NAME}-${CMAKE_BUILD_TYPE}"
 
 	DEFINITIONS -Dzyklon_EXPORTS
 )
@@ -253,6 +253,7 @@ target_link_libraries(
 		PRIVATE		glfw
 		PRIVATE		glad
 		
+		PUBLIC		debugbreak
 		PUBLIC		zyklon_profiler_header_only
 		PUBLIC		glm
 		PUBLIC		imgui-test
@@ -267,7 +268,6 @@ target_precompile_headers(
 )
 
 target_include_directories(${PROJECT_NAME}
-	PUBLIC		${CMAKE_CURRENT_SOURCE_DIR}/vendor
 	PUBLIC		${CMAKE_CURRENT_SOURCE_DIR}/src
 	PUBLIC		${ZYKLON_DIRECTORY}
 
@@ -290,6 +290,34 @@ target_include_directories(${PROJECT_NAME}
 
 	add_subdirectory(examples)
 # endif()
+
+option(ZYKLON_BUILD_TESTS "Build Zyklon unit and regression tests" OFF)
+if(ZYKLON_BUILD_TESTS)
+	enable_testing()
+
+	set(DOCTEST_WITH_TESTS OFF CACHE BOOL "" FORCE)
+	set(DOCTEST_WITH_MAIN_IN_STATIC_LIB OFF CACHE BOOL "" FORCE)
+	set(DOCTEST_NO_INSTALL ON CACHE BOOL "" FORCE)
+	add_subdirectory(lib/doctest)
+
+	add_executable(ZyklonUnitTests
+		tests/unit/TestMain.cpp
+		tests/unit/UUIDTests.cpp
+		tests/unit/GameObjectTests.cpp
+		tests/unit/LayerAndEventTests.cpp
+		tests/unit/BufferLayoutTests.cpp
+		tests/unit/CameraAndSceneTests.cpp
+	)
+	target_link_libraries(ZyklonUnitTests PRIVATE ${ZYKLON_EXAMPLE_TARGET} doctest::doctest)
+	add_test(NAME ZyklonUnitTests COMMAND ZyklonUnitTests)
+
+	add_executable(ZyklonRegression tests/Regression.cpp)
+	target_link_libraries(ZyklonRegression PRIVATE ${ZYKLON_EXAMPLE_TARGET} glad)
+	add_test(NAME ZyklonRegression COMMAND ZyklonRegression)
+	add_executable(EntryPointRegression tests/EntryPoint.cpp)
+	target_include_directories(EntryPointRegression PRIVATE src)
+	add_test(NAME EntryPointRegression COMMAND EntryPointRegression)
+endif()
 
 # ------------------------------------------
 # DOCUMENTATION (DOXYGEN)

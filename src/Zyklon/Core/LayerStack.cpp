@@ -44,8 +44,9 @@ void LayerStack::pop_overlay(Layer *p_overlay)
 {
 	auto it = std::find(m_layers.begin() + m_layer_insert_index, m_layers.end(),
 						p_overlay);
-	if (it != m_layers.end())
+	if (it != m_layers.end()) {
 		p_overlay->onDetach();
-	m_layers.erase(it);
+		m_layers.erase(it);
+	}
 }
 } // namespace Zyklon

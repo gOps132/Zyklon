@@ -78,6 +78,7 @@ void OpenGLShader::setUniformMatrix4fv(const std::string &name,
 }
 
 OpenGLShader::OpenGLShader(const std::filesystem::path &p_filepath)
+	: m_name(p_filepath.stem().string())
 {
 	ZYKLON_CORE_INFO("Loading shader: {0}", p_filepath.c_str());
 	m_shader_source = parseShader(p_filepath);

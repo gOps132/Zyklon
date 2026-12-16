@@ -21,9 +21,7 @@ void ShaderLibrary::add(const std::string &p_name, const Ref<Shader> &p_shader)
 
 void ShaderLibrary::add(const Ref<Shader> &p_shader)
 {
-	std::string name =
-		std::filesystem::path(p_shader->getName()).stem().string();
-	add(name, p_shader);
+	add(p_shader->getName(), p_shader);
 }
 
 Ref<Shader> ShaderLibrary::load(const std::filesystem::path &p_filepath)

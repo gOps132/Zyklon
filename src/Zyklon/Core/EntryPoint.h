@@ -14,7 +14,7 @@ int main()
 	app->run();
 	delete app;
 
-	return 1;
+	return 0;
 }
 
 #endif

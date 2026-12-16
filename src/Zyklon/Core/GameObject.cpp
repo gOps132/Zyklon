@@ -112,6 +112,7 @@ const glm::mat4 &GameObject::getWorldTransformationMatrix()
 			m_world_transformation_matrix =
 				getLocalTransformationMatrix(); // no parent, use local matrix
 		}
+		m_is_world_transformation_dirty = false;
 	}
 
 	return m_world_transformation_matrix;

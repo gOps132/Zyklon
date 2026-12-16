@@ -32,6 +32,31 @@ If already cloned without `--recursive`:
 git submodule update --init --recursive
 ```
 
+### Fast local builds (one-command build)
+
+Run from the repository root (`./scripts/build.sh` also initializes missing
+submodules automatically). Each mode reuses its own build tree and binaries.
+The script prefers Ninja for new trees and automatically uses `ccache` or
+`sccache` when available. On macOS, install them with `brew install ninja ccache`.
+
+```sh
+./scripts/build.sh                # Debug: Zyklon, Sandbox, and Gravity (glTF/GLB imports only)
+./scripts/build.sh debug Sandbox  # Rebuild just Sandbox and its dependencies
+./scripts/build.sh full           # Debug with all default Assimp formats
+./scripts/build.sh release        # Release with all default Assimp formats
+./build/local-debug/bin/Sandbox-Debug/Sandbox
+./build/local-debug/bin/Gravity-Debug/Gravity
+```
+
+The fast Debug profile skips Assimp exporters. Use `full` for other model
+formats. Set `CMAKE_BUILD_PARALLEL_LEVEL` to limit concurrent jobs. Inspect
+compiler cache hits with `ccache -s`; an unchanged build skips compilation entirely.
+
+```sh
+./scripts/build.sh debug ZyklonUnitTests ZyklonRegression EntryPointRegression
+ctest --test-dir build/local-debug --output-on-failure
+```
+
 ### 2. Configure and build (static library, default)
 
 ```sh
@@ -57,7 +82,9 @@ HTML output is generated under `<build-dir>/docs/doxygen/html/index.html`.
 
 ## Running Examples
 
-Executables are written to `bin/<Target>-<BuildType>/`. Run them from the repository root so relative asset and shader paths resolve cleanly:
+Direct CMake builds write to `bin/<Target>-<BuildType>/`. The script uses
+`build/local-<mode>/bin/<Target>-<BuildType>/`. Run examples from the repository
+root so relative asset and shader paths resolve cleanly:
 
 ```sh
 ./bin/Sandbox-Debug/Sandbox
