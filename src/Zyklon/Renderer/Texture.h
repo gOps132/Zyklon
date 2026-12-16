@@ -5,7 +5,7 @@
 #include <Zyklon/Core/Core.h>
 
 namespace Zyklon {
-enum class ImageFormat { None = 0, R8, RGB8, RGBA8, RGBA32F };
+enum class ImageFormat { None = 0, R8, RGB8, RGBA8, RGBA32F, RG8 };
 
 struct TextureSpecification {
 	uint32_t width = 1;

@@ -10,7 +10,7 @@ void GLClearError()
 		;
 }
 
-int GLLogCall(const char *p_function, const char *p_file, int p_line)
+bool GLLogCall(const char *p_function, const char *p_file, int p_line)
 {
 	if (GLenum error = glGetError()) {
 
@@ -31,8 +31,8 @@ int GLLogCall(const char *p_function, const char *p_file, int p_line)
 				ZYKLON_CORE_ERROR("{0}", p_line);
 		}
 
-		return -1;
+		return false;
 	}
 
-	return 1;
+	return true;
 }

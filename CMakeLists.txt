@@ -291,6 +291,17 @@ target_include_directories(${PROJECT_NAME}
 	add_subdirectory(examples)
 # endif()
 
+option(ZYKLON_BUILD_TESTS "Build Zyklon regression tests" OFF)
+if(ZYKLON_BUILD_TESTS)
+	enable_testing()
+	add_executable(ZyklonRegression tests/Regression.cpp)
+	target_link_libraries(ZyklonRegression PRIVATE ${ZYKLON_EXAMPLE_TARGET} glad)
+	add_test(NAME ZyklonRegression COMMAND ZyklonRegression)
+	add_executable(EntryPointRegression tests/EntryPoint.cpp)
+	target_include_directories(EntryPointRegression PRIVATE src)
+	add_test(NAME EntryPointRegression COMMAND EntryPointRegression)
+endif()
+
 # ------------------------------------------
 # DOCUMENTATION (DOXYGEN)
 # ------------------------------------------

@@ -1,10 +1,20 @@
 #include "SceneManager.h"
 
+#include <algorithm>
+#include <cctype>
+
 namespace Zyklon {
+
+static std::string sceneKey(std::string name)
+{
+	std::transform(name.begin(), name.end(), name.begin(),
+				   [](unsigned char c) { return std::tolower(c); });
+	return name;
+}
 
 void SceneManager::loadScene(const std::string &p_scene_name)
 {
-	auto it = m_loadedScenes.find(p_scene_name);
+	auto it = m_loadedScenes.find(sceneKey(p_scene_name));
 	if (it != m_loadedScenes.end()) {
 		setCurrentScene(it->second);
 	}
@@ -15,13 +25,7 @@ void SceneManager::loadScene(const std::string &p_scene_name)
 
 void SceneManager::saveScene(const std::string &p_scene_name)
 {
-	auto it = m_loadedScenes.find(p_scene_name);
-	if (it != m_loadedScenes.end()) {
-		it->second = m_current_scene; // update existing scene
-	}
-	else {
-		m_loadedScenes[p_scene_name] = m_current_scene;
-	}
+	m_loadedScenes[sceneKey(p_scene_name)] = m_current_scene;
 }
 
 void SceneManager::resetScene()
@@ -78,17 +82,13 @@ void SceneManager::addScene(const Ref<Scene> &scene)
 		ZYKLON_CORE_ERROR("Cannot add null scene");
 		return;
 	}
-	m_loadedScenes[scene->getName()] = scene;
+	m_loadedScenes[sceneKey(scene->getName())] = scene;
 	ZYKLON_CORE_INFO("Scene added: {0}", scene->getName());
 }
 
 Ref<Scene> SceneManager::getScene(const std::string &p_name) const
 {
-	// find scene, convert name to lowercase for case-insensitive comparison
-	std::string lower_name = p_name;
-	std::transform(lower_name.begin(), lower_name.end(), lower_name.begin(),
-				   ::tolower);
-	auto it = m_loadedScenes.find(lower_name);
+	auto it = m_loadedScenes.find(sceneKey(p_name));
 	if (it != m_loadedScenes.end()) // check whether scene exists
 	{
 		return it->second; // return the found scene
@@ -111,14 +111,10 @@ Ref<Scene> SceneManager::getSceneByUUID(const UUID &p_uuid) const
 
 void SceneManager::removeScene(const std::string &p_name)
 {
-	// find scene, convert name to lowercase for case-insensitive comparison
-	std::string lower_name = p_name;
-	std::transform(lower_name.begin(), lower_name.end(), lower_name.begin(),
-				   ::tolower);
-	auto it = m_loadedScenes.find(lower_name);
+	auto it = m_loadedScenes.find(sceneKey(p_name));
 	if (it != m_loadedScenes.end()) // check whether scene exists
 	{
-		if (m_current_scene && m_current_scene->getName() == lower_name) {
+		if (m_current_scene == it->second) {
 			m_current_scene = nullptr; // reset current scene if it matches
 		}
 		m_loadedScenes.erase(it); // remove scene from loaded scenes

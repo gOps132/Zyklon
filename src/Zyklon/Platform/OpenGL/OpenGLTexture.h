@@ -24,7 +24,7 @@ public:
 
 	virtual const std::string &getPath() const override { return m_path; }
 
-	virtual void setData(void *p_data, uint32_t p_size);
+	void setData(void *p_data, uint32_t p_size) override;
 
 	virtual void bind(uint32_t slot = 0) const override;
 
@@ -32,19 +32,20 @@ public:
 
 	virtual bool isLoaded() const override { return m_isloaded; }
 
-	virtual bool operator==(const Texture &p_other) const
+	bool operator==(const Texture &p_other) const override
 	{
 		return m_renderer_id == p_other.getRendererID();
 	}
 
 private:
+	void initialize(const void *data);
 	TextureSpecification m_specification;
 
 	std::string m_path;
 	bool m_isloaded = false;
-	uint32_t m_width, m_height;
-	uint32_t m_renderer_id;
-	GLenum m_internal_format, m_data_format;
+	uint32_t m_width = 0, m_height = 0;
+	uint32_t m_renderer_id = 0;
+	GLenum m_internal_format = GL_NONE, m_data_format = GL_NONE;
 };
 } // namespace Zyklon
 
