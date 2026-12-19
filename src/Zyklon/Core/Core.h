@@ -3,18 +3,27 @@
 
 #include <zyklon_pch.h>
 
+/*
+ * Asserts exist only when zyklon_ENABLE_ASSERTS is defined (Debug builds).
+ * In every other configuration they expand to nothing: the condition is not
+ * evaluated, so it must not have side effects. A failed assert logs
+ * [file:line], the stringified condition and the message (fmt-style
+ * arguments allowed), then breaks into the debugger / traps.
+ */
 #ifdef zyklon_ENABLE_ASSERTS
 #define ZYKLON_ASSERT(x, ...)                                                  \
 	{                                                                          \
 		if (!(x)) {                                                            \
-			ZYKLON_ERROR("Assertion Failed: {0}", __VA_ARGS__);                \
+			ZYKLON_ERROR("Assertion Failed: ({}) {}", #x,                      \
+						 fmt::format(__VA_ARGS__));                            \
 			debug_break();                                                     \
 		}                                                                      \
 	}
 #define ZYKLON_CORE_ASSERT(x, ...)                                             \
 	{                                                                          \
 		if (!(x)) {                                                            \
-			ZYKLON_CORE_ERROR("Assertion Failed: {0}", __VA_ARGS__);           \
+			ZYKLON_CORE_ERROR("Assertion Failed: ({}) {}", #x,                 \
+							  fmt::format(__VA_ARGS__));                       \
 			debug_break();                                                     \
 		}                                                                      \
 	}
