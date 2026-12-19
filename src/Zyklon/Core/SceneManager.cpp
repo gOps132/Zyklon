@@ -178,10 +178,10 @@ void SceneManager::update(const float p_dt)
 	}
 }
 
-void SceneManager::render()
+void SceneManager::render(float p_alpha)
 {
 	if (m_current_scene) {
-		m_current_scene->render();
+		m_current_scene->render(p_alpha);
 	}
 	else {
 		ZYKLON_CORE_WARN("No current scene to render.");

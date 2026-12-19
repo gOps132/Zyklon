@@ -307,6 +307,8 @@ if(ZYKLON_BUILD_TESTS)
 		tests/unit/LayerAndEventTests.cpp
 		tests/unit/BufferLayoutTests.cpp
 		tests/unit/CameraAndSceneTests.cpp
+		tests/unit/FixedTimestepTests.cpp
+		tests/unit/AssertTests.cpp
 	)
 	target_link_libraries(ZyklonUnitTests PRIVATE ${ZYKLON_EXAMPLE_TARGET} doctest::doctest)
 	add_test(NAME ZyklonUnitTests COMMAND ZyklonUnitTests)

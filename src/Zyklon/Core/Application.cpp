@@ -54,20 +54,26 @@ void Application::onEvent(Event &e)
 void Application::run()
 {
 	while (m_running) {
-		float time = m_window->getTime();
-		// calculate delta Time
-		m_timestep = time - m_last_frame_time;
+		double time = m_window->getTime();
+		Timestep frame_time(static_cast<float>(time - m_last_frame_time));
 		m_last_frame_time = time;
 
-		SceneManager::getInstance().update(m_timestep);
+		// Simulation runs at a fixed rate independent of the frame rate.
+		m_fixed_timestep.advance(frame_time);
+		const Timestep fixed_dt(static_cast<float>(m_fixed_timestep.getStep()));
+		while (m_fixed_timestep.step()) {
+			SceneManager::getInstance().update(fixed_dt);
+			for (Layer *layer : m_layer_stack)
+				layer->onFixedUpdate(fixed_dt);
+		}
 
 		for (Layer *layer : m_layer_stack)
-			layer->onUpdate(m_timestep);
+			layer->onUpdate(frame_time);
 
 		Zyklon::RenderCommand::setClearColor({0.1f, 0.1f, 0.1f, 1.0f});
 		Zyklon::RenderCommand::clear();
 
-		SceneManager::getInstance().render();
+		SceneManager::getInstance().render(m_fixed_timestep.alpha());
 
 		// TODO: Putting these on a seperate render thread
 		m_imgui_layer->begin();

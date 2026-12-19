@@ -15,6 +15,7 @@
 #include "LayerStack.h"
 #include "Window.h"
 
+#include "FixedTimestep.h"
 #include "Timestep.h"
 
 namespace Zyklon {
@@ -47,8 +48,8 @@ private:
 	bool m_running = true;
 	LayerStack m_layer_stack;
 
-	Timestep m_timestep;
-	float m_last_frame_time = 0.0f;
+	FixedTimestep m_fixed_timestep;
+	double m_last_frame_time = 0.0;
 private:
 	static Application *s_instance;
 };

@@ -61,7 +61,7 @@ public:
 
 	void update(const float p_dt);
 
-	void render();
+	void render(float p_alpha = 1.0f);
 
 private:
 	// possibly add private members to manage the current scene, scene history,

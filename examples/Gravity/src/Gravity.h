@@ -15,6 +15,7 @@ public:
 	ExampleLayer();
 
 	virtual void onUpdate(Zyklon::Timestep ts) override;
+	virtual void onFixedUpdate(Zyklon::Timestep ts) override;
 	virtual void onEvent(Zyklon::Event &event) override;
 	virtual void onImguiRender() override;
 	void resetState();

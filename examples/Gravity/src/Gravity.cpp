@@ -101,7 +101,7 @@ ExampleLayer::ExampleLayer() : Layer("Example")
 	}
 }
 
-void ExampleLayer::onUpdate(Zyklon::Timestep ts)
+void ExampleLayer::onFixedUpdate(Zyklon::Timestep ts)
 {
 	m_planets->update_system_state(ts);
 
@@ -112,7 +112,10 @@ void ExampleLayer::onUpdate(Zyklon::Timestep ts)
 		const auto &game_obj = m_sphere_game_objects[i];
 		game_obj->setLocalPosition(p_obj->getPosition());
 	}
+}
 
+void ExampleLayer::onUpdate(Zyklon::Timestep ts)
+{
 	// Update active camera control
 	if (m_is_orbit_mode) {
 		// Use the position of the PObject to set the target for orbit controls

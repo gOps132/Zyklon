@@ -144,7 +144,7 @@ void Scene::update(const float p_dt)
 	}
 }
 
-void Scene::render()
+void Scene::render(float p_alpha)
 {
 	if (!m_active_camera) {
 		ZYKLON_CORE_ERROR("NO CAMERA SET IN SCENE {0}", m_name);

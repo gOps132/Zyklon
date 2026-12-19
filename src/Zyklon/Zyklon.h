@@ -12,6 +12,7 @@
 #include "Core/Layer.h"
 #include "Core/Log.h"
 #include "Core/Timestep.h"
+#include "Core/FixedTimestep.h"
 #include "Core/GameObject.h"
 #include "Core/Scene.h"
 #include "Core/SceneManager.h"

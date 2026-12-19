@@ -40,7 +40,8 @@ public:
 	void clearAllGameObjects();
 
 	void update(const float p_dt);
-	void render();
+	/* p_alpha in [0, 1): progress between the last two fixed updates. */
+	void render(float p_alpha = 1.0f);
 
 	// camera management
 	void setActiveCamera(const Ref<Camera> p_camera)

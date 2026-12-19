@@ -26,7 +26,7 @@ class LinuxWindow : public Window {
 	{
 		return m_data.height;
 	}
-	virtual float getTime() override;
+	virtual double getTime() override;
 
 	// Window attributes
 	inline virtual void

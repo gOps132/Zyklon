@@ -11,10 +11,10 @@ public:
 		: m_time(p_time) 
 	{};
 
-	operator float() { return m_time; }
+	operator float() const { return m_time; }
 	
-	float getSeconds() { return m_time; }
-	float getMilliseconds() { return m_time * 1000.0f; }
+	float getSeconds() const { return m_time; }
+	float getMilliseconds() const { return m_time * 1000.0f; }
 
 private:
 	float m_time;

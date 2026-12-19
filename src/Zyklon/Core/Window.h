@@ -30,7 +30,7 @@ public:
 
 	virtual unsigned int getWidth() const = 0;
 	virtual unsigned int getHeight() const = 0;
-	virtual float getTime() = 0;
+	virtual double getTime() = 0;
 
 	/* Window attributes */
 	virtual void setEventCallback(const EventCallbackFn &callback) = 0;

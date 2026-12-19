@@ -152,7 +152,7 @@ void LinuxWindow::onUpdate()
 	m_context->swapBuffers();
 }
 
-float LinuxWindow::getTime() 
+double LinuxWindow::getTime() 
 {
 	return glfwGetTime();
 }

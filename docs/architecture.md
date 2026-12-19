@@ -44,13 +44,13 @@ Client applications implement `Zyklon::Application::createApplication()` and pus
 
 ## Core Runtime
 
-- **Ownership & utility primitives (`Core/Core.h`):** Defines `Scope<T>` (`std::unique_ptr<T>`), `Ref<T>` (`std::shared_ptr<T>`), `createScope`, `createRef`, `BIT(x)`, `BIND_EVENT_FN`, and `ZYKLON_ASSERT` / `ZYKLON_CORE_ASSERT` (enabled when `zyklon_ENABLE_ASSERTS` is defined, calling `debug_break()`).
+- **Ownership & utility primitives (`Core/Core.h`):** Defines `Scope<T>` (`std::unique_ptr<T>`), `Ref<T>` (`std::shared_ptr<T>`), `createScope`, `createRef`, `BIT(x)`, `BIND_EVENT_FN`, and `ZYKLON_ASSERT` / `ZYKLON_CORE_ASSERT` (enabled only when `zyklon_ENABLE_ASSERTS` is defined, i.e. Debug builds; they expand to nothing otherwise, so the condition is not evaluated. A failed assert logs `[file:line]`, the stringified condition and a `fmt`-style message, then calls `debug_break()`).
 - **Application & Main Loop (`Core/Application.{h,cpp}`):** Singleton (`Application::get()`) owning a `std::unique_ptr<Window>`, a `LayerStack`, an `ImGuiLayer*` overlay, and a `Timestep`. Each frame in `Application::run()`:
-  1. Computes frame delta time via `Window::getTime()`.
-  2. Updates the active scene (`SceneManager::getInstance().update(m_timestep)`).
-  3. Updates all layers in insertion order (`layer->onUpdate(m_timestep)`).
+  1. Computes the frame delta from `Window::getTime()` (double seconds) and feeds it to a `FixedTimestep` accumulator (`Core/FixedTimestep.h`), which clamps a single frame to 0.25 s to avoid a spiral of death.
+  2. Drains the accumulator in 1/60 s steps; each step updates the active scene (`SceneManager::update(dt)`) and calls `layer->onFixedUpdate(dt)`. The simulation therefore ticks at 60 Hz regardless of render rate.
+  3. Updates all layers once per frame in insertion order (`layer->onUpdate(frame_dt)`, variable delta, for input/camera/UI).
   4. Clears the color and depth buffers (`RenderCommand::setClearColor`, `RenderCommand::clear`).
-  5. Renders the active scene (`SceneManager::getInstance().render()`).
+  5. Renders the active scene (`SceneManager::getInstance().render(alpha)`, where `alpha` in [0, 1) is the leftover accumulator fraction for interpolating between the last two fixed states; no component consumes it yet).
   6. Runs the ImGui pass (`m_imgui_layer->begin()`, `layer->onImguiRender()` for each layer, `m_imgui_layer->end()`).
   7. Polls OS events and swaps buffers (`m_window->onUpdate()`).
 - **Layers (`Core/Layer.{h,cpp}`, `Core/LayerStack.{h,cpp}`):** `LayerStack` stores normal layers before overlays using an insertion index. `onUpdate` and `onImguiRender` iterate front-to-back; `onEvent` iterates back-to-front (overlays first) and stops when `event.handled` becomes `true`. `LayerStack::~LayerStack()` detaches and deletes all owned layers.

@@ -17,7 +17,10 @@ public:
 	virtual void onAttach() {}
 	virtual void onDetach() {}
 
+	/* Once per rendered frame, variable delta (input, camera, UI). */
 	virtual void onUpdate(Timestep ts) {}
+	/* Fixed 60 Hz simulation tick, zero or more times per frame. */
+	virtual void onFixedUpdate(Timestep ts) {}
 	virtual void onEvent(Event &event) {}
 
 	virtual void onImguiRender() {}
